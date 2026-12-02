@@ -15,8 +15,7 @@ Technologies:
 
 ## Project Structure
 
-- s
-  rc/main/java: application source code
+- src/main/java: application source code
 - src/test/java: automated tests
 - pom.xml: Maven configuration
 - checkstyle.xml: code quality rules
