@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "defaultMode": "default",
+    "disableBypassPermissionsMode": "disable",
+    "ask": [
+      "PowerShell(mvn *)",
+      "PowerShell(docker *)",
+      "Bash(mvn *)",
+      "Bash(docker *)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(./secrets/**)",
+      "PowerShell(git push *)",
+      "Bash(git push *)"
+    ]
+  }
+}

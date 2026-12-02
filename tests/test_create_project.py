@@ -1,4 +1,4 @@
-
+import json
 import shutil
 import subprocess
 import sys
@@ -79,6 +79,37 @@ class TestCreateProject(unittest.TestCase):
 
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("Uso:", result.stdout)
+# verifica se o arquivo json tem os controles de permissão esperados
+    def test_creates_claude_permissions(self):
+        result = self.run_generator("permissions-demo")
+
+        self.assertEqual(result.returncode, 0)
+
+        project = self.root / "generated" / "permissions-demo"
+        settings = project / ".claude" / "settings.json"
+
+        self.assertTrue(settings.exists())
+
+        config = json.loads(settings.read_text(encoding="utf-8"))
+        permissions = config["permissions"]
+
+        self.assertEqual(permissions["defaultMode"], "default")
+
+        self.assertEqual(
+            permissions["disableBypassPermissionsMode"],
+            "disable"
+        )
+
+        self.assertIn("PowerShell(mvn *)", permissions["ask"])
+        self.assertIn("Bash(mvn *)", permissions["ask"])
+        self.assertIn("PowerShell(docker *)", permissions["ask"])
+        self.assertIn("Bash(docker *)", permissions["ask"])
+
+        self.assertIn("Read(./.env)", permissions["deny"])
+        self.assertIn("Read(./.env.*)", permissions["deny"])
+        self.assertIn("Read(./secrets/**)", permissions["deny"])
+        self.assertIn("PowerShell(git push *)", permissions["deny"])
+        self.assertIn("Bash(git push *)", permissions["deny"])
 
 
 if __name__ == "__main__":
