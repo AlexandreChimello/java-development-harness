@@ -58,3 +58,29 @@ jobs:
 
       - name: Run Java tests inside Docker
         run: docker run --rm java-basic-test
+
+  test-agent-sandbox:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build agent image
+        run: |
+          docker build \
+            -f templates/java-basic/Dockerfile.agent \
+            -t java-harness-agent \
+            templates/java-basic
+
+      - name: Verify Claude Code
+        run: docker run --rm java-harness-agent claude --version
+
+      - name: Verify Java
+        run: docker run --rm java-harness-agent java -version
+
+      - name: Verify Maven
+        run: docker run --rm java-harness-agent mvn -version
+      #Caso o usurário seja root retorna um erro e o job falha
+      - name: Verify non-root user
+        run: docker run --rm java-harness-agent sh -c 'test "$(id -u)" -ne 0'
