@@ -111,6 +111,26 @@ class TestCreateProject(unittest.TestCase):
         self.assertIn("PowerShell(git push *)", permissions["deny"])
         self.assertIn("Bash(git push *)", permissions["deny"])
 
+    def test_initializes_git_repository(self):
+
+        result = self.run_generator("git-test")
+
+        self.assertEqual(result.returncode, 0)
+
+        project = self.root / "generated" / "git-test"
+
+        self.assertTrue((project / ".git").is_dir())
+        self.assertTrue((project / ".gitignore").is_file())
+
+        git_result = subprocess.run(
+            ["git", "branch", "--show-current"],
+            cwd=project,
+            capture_output=True,
+            text=True,
+            check=True
+        )
+
+        self.assertEqual(git_result.stdout.strip(), "main")
 
 if __name__ == "__main__":
     unittest.main()
