@@ -33,20 +33,19 @@ Technologies:
 
 ## Validation
 
-After modifying Java code, run:
+After implementing any changes, run:
 
-    mvn clean test
+```bash
+mvn clean test
+```
 
-This command includes Checkstyle validation
-and JUnit tests.
+This command validates code style, compiles the project and executes the automated JUnit tests.
 
-When Docker validation is needed, run:
-
-    docker build -t java-project-test .
-    docker run --rm java-project-test
-
-Report any errors or failed tests.
-Never claim a validation passed if it was not executed.
+- Ensure all tests pass.
+- Ensure there are no Checkstyle violations.
+- Report the actual validation results.
+- Do not disable tests or validation rules to obtain a successful build.
+- If additional Docker validation is required, ask the user to perform it on the host machine.
 
 ## Safety and Version Control
 
@@ -55,3 +54,17 @@ Never claim a validation passed if it was not executed.
 - Ask before executing destructive operations.
 - Do not commit, push, or merge changes unless requested.
 - Summarize the files changed and validation results.
+
+## Execution Environment
+
+The agent should be executed inside the Docker sandbox provided by the Java Development Harness.
+
+When running inside the sandbox:
+
+- The working directory is `/workspace`.
+- The agent runs as a non-root user.
+- Java, Maven and Git are already installed.
+- Docker CLI and Docker Engine access are not available.
+- All project development and validation must be performed within the shared workspace.
+- Do not attempt to bypass container restrictions or modify permission settings.
+- Do not install additional system tools without explicit authorization.
