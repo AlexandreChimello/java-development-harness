@@ -5,6 +5,8 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+import os
+from unittest.mock import patch
 
 
 class TestCreateProject(unittest.TestCase):
@@ -28,6 +30,16 @@ class TestCreateProject(unittest.TestCase):
             self.root / "templates" / "java-basic",
             ignore=shutil.ignore_patterns("target", ".idea", "*.iml")
         )
+        #Contém as variáveis de ambiente, altera o dicionário temporariamente
+        git_env = patch.dict(os.environ, {
+            "GIT_AUTHOR_NAME": "Harness Test",
+            "GIT_AUTHOR_EMAIL": "test@example.com",
+            "GIT_COMMITTER_NAME": "Harness Test",
+            "GIT_COMMITTER_EMAIL": "test@example.com"
+        })
+        #Ativa a alteração, faz uma limpeza após o teste e no final restaura as variáveis originais
+        git_env.start()
+        self.addCleanup(git_env.stop)
 
     def run_generator(self, *args):
         return subprocess.run(
@@ -111,6 +123,61 @@ class TestCreateProject(unittest.TestCase):
         self.assertIn("PowerShell(git push *)", permissions["deny"])
         self.assertIn("Bash(git push *)", permissions["deny"])
 
+    def test_initializes_git_repository(self):
+
+        result = self.run_generator("git-test")
+
+        self.assertEqual(result.returncode, 0)
+
+        project = self.root / "generated" / "git-test"
+
+        self.assertTrue((project / ".git").is_dir())
+        self.assertTrue((project / ".gitignore").is_file())
+
+        git_result = subprocess.run(
+            ["git", "branch", "--show-current"],
+            cwd=project,
+            capture_output=True,
+            text=True,
+            check=True
+        )
+
+    def test_creates_initial_commit(self):
+        result = self.run_generator("commit-test")
+
+        self.assertEqual(result.returncode, 0)
+
+        project = self.root / "generated" / "commit-test"
+
+        git_result = subprocess.run(
+            ["git", "log", "-1", "--format=%s"],
+            cwd=project,
+            capture_output=True,
+            text=True,
+            check=True
+        )
+
+        self.assertEqual(
+            git_result.stdout.strip(),
+            "Initial project setup"
+        )
+        #Testa a normalizaçao de final de linha entre Linux e Windows
+    def test_normalizes_line_endings(self):
+        template_file = (
+            self.root / "templates" / "java-basic" / "CLAUDE.md"
+        )
+
+        template_file.write_bytes(b"First line\r\nSecond line\r\n")
+
+        result = self.run_generator("line-endings-test")
+
+        self.assertEqual(result.returncode, 0)
+
+        project = self.root / "generated" / "line-endings-test"
+
+        content = (project / "CLAUDE.md").read_bytes()
+
+        self.assertEqual(content, b"First line\nSecond line\n")
 
 if __name__ == "__main__":
     unittest.main()

@@ -19,6 +19,8 @@ RUN useradd -m -s /bin/bash agent \
     && mkdir -p /workspace \
     && chown agent:agent /workspace
 
+RUN git config --system --add safe.directory /workspace
+
 USER agent
 
 ENV HOME=/home/agent

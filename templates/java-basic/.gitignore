@@ -1,0 +1,30 @@
+
+# Java
+*.class
+
+# Maven
+target/
+
+# Build
+build/
+out/
+
+# IntelliJ IDEA
+.idea/
+*.iml
+
+# Logs
+*.log
+
+# Operating system
+.DS_Store
+Thumbs.db
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+secrets/
+
+# Claude Code local settings
+.claude/settings.local.json

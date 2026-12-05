@@ -2,7 +2,7 @@ from pathlib import Path
 import re
 import shutil
 import sys
-
+import subprocess
 
 def main():
     if len(sys.argv) != 2:
@@ -46,9 +46,47 @@ def main():
 
     (destination / "pom.xml").write_text(new_pom, encoding="utf-8")
 
+    #Reescreve os arquivos a partir do índice git, respeitando .gitattributs (padronização de finais de linha linux e windows)
+    for file in destination.rglob("*"):
+        if file.is_file() and (
+            file.suffix in {".java", ".xml", ".json", ".md"}
+            or file.name in {
+                ".gitignore", ".gitattributes",
+                "Dockerfile", "Dockerfile.agent"
+            }
+        ):
+            content = file.read_bytes()
+            file.write_bytes(content.replace(b"\r\n", b"\n"))
+
+    try:
+        #Criar repositório git e define main como branch inicial
+        subprocess.run(
+            ["git", "init", "-b", "main"],
+            #Executa o comando dentro do projeto gerado
+            cwd=destination,
+            #Lança uma exceção caso o comando retorne um erro
+            check=True
+        )
+        subprocess.run(
+            ["git", "add", "."],
+            cwd=destination,
+            check=True
+        )
+
+        subprocess.run(
+            ["git", "commit", "-m", "Initial project setup"],
+            cwd=destination,
+            check=True
+        )
+    except FileNotFoundError:
+        print("Erro: Git não encontrado.")
+        return 1
+    except subprocess.CalledProcessError:
+        print("Erro: não foi possível inicializar o Git.")
+        return 1
+
     print(f"Projeto '{project_name}' criado com sucesso!")
     return 0
-
 
 if __name__ == "__main__":
     sys.exit(main())
