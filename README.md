@@ -271,8 +271,28 @@ A configuração do workflow é realizada automaticamente
 pela harness. A criação e associação do repositório
 remoto são realizadas manualmente pelo utilizador.
 
-## Próximas funcionalidades
 
-- Desenvolvimento de uma aplicação de demonstração.
-- Documentação de arquitetura e decisões técnicas.
+## Documentação
+
+A documentação detalhada do projeto encontra-se
+disponível nos seguintes ficheiros:
+
+- [Arquitetura](docs/architecture.md)
+- [Decisões técnicas](docs/technical-decisions.md)
+- [Limitações e segurança](docs/limitations.md)
+- [Demonstração da harness](docs/demonstration.md)
+
+## Aplicação de demonstração
+
+A harness foi utilizada para desenvolver o Expense Tracker,
+uma aplicação Java de gestão de despesas através
+da linha de comandos.
+
+O desenvolvimento foi realizado com o apoio do Claude Code
+dentro do ambiente Docker, utilizando testes automatizados,
+análise estática, controlo de versões e integração contínua.
+
+Para mais informações, consultar os
+[exemplos de utilização](examples/README.md).
+
 
