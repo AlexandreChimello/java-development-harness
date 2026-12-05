@@ -23,6 +23,12 @@ com agentes de inteligência artificial.
 - Integração com o agente de IA Claude Code.
 - Configuração de permissões e instruções do agente.
 - Inicialização automática do agente através do run_agent.py.
+- Inicialização automática de repositórios Git independentes.
+- Criação automática do commit inicial de cada projeto.
+- Configuração do .gitignore e .gitattributes.
+- Normalização dos finais de linha entre Windows e Linux.
+- Integração do Git com a sandbox Docker.
+
 
 ## Requisitos
 
@@ -30,6 +36,17 @@ com agentes de inteligência artificial.
 - Docker em funcionamento (Docker Desktop no Windows).
 - Git.
 - Conta Claude com acesso ao Claude Code.
+- 
+O Git deve possuir uma identidade de utilizador configurada
+para permitir a criação automática do commit inicial.
+
+Caso ainda não esteja configurada, executar:
+
+```bash
+git config --global user.name "Nome do utilizador"
+git config --global user.email "email@exemplo.com"
+```
+
 
 ### Requisitos opcionais para execução fora do Docker
 
@@ -64,6 +81,41 @@ mvn clean test
 
 Este comando executa a análise estática com Checkstyle,
 compila o código e corre os testes automatizados com JUnit.
+
+
+## Controlo de versões
+
+Cada projeto gerado possui um repositório Git independente
+do repositório da harness.
+
+Durante a criação do projeto, a harness realiza
+automaticamente as seguintes operações:
+
+1. Inicialização do repositório Git com a branch main.
+2. Adição dos ficheiros, respeitando o .gitignore.
+3. Criação do commit inicial com a mensagem "Initial project setup".
+
+O ficheiro .gitattributes estabelece a utilização de finais
+de linha LF, garantindo a normalização dos ficheiros de texto
+versionados entre Windows e Linux.
+
+A harness também normaliza os finais de linha dos ficheiros
+de texto conhecidos durante a geração do projeto.
+
+O Git encontra-se disponível dentro da sandbox Docker,
+permitindo ao agente consultar o histórico e identificar
+alterações realizadas no código.
+
+O diretório /workspace está configurado como safe.directory
+na imagem Docker, permitindo a utilização do repositório
+partilhado apesar das diferenças de propriedade dos ficheiros.
+
+Os repositórios são inicialmente locais, não sendo criado
+automaticamente nenhum repositório remoto no GitHub.
+
+Os commits posteriores devem ser realizados ou autorizados
+pelo utilizador.
+
 
 ## Ambiente isolado do agente de IA
 
@@ -178,17 +230,18 @@ independente das instalações locais de Java e Maven.
 
 ## Integração contínua
 
-A harness utiliza GitHub Actions para executar automaticamente
-as verificações de qualidade a cada push e pull request.
-
 Atualmente, são realizadas as seguintes verificações:
 
 - Testes automatizados dos scripts Python.
 - Compilação, análise estática e testes do template Java.
 - Construção e validação da imagem Docker do template Java.
+- Construção e validação da imagem Docker do agente.
+- Verificação da execução do agente com um utilizador não-root.
+- Validação do repositório Git dentro da sandbox Docker.
 
 ## Próximas funcionalidades
 
-- Validação automática da imagem Docker do agente na CI.
-- Melhorias na configuração dos projetos gerados.
+- Integração contínua nos projetos gerados.
+- Desenvolvimento de uma aplicação de demonstração.
 - Documentação de arquitetura e decisões técnicas.
+
