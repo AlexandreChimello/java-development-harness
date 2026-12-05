@@ -49,7 +49,7 @@ def main():
     #Reescreve os arquivos a partir do índice git, respeitando .gitattributs (padronização de finais de linha linux e windows)
     for file in destination.rglob("*"):
         if file.is_file() and (
-            file.suffix in {".java", ".xml", ".json", ".md"}
+            file.suffix in {".java", ".xml", ".json", ".md", ".yml", ".yaml"}
             or file.name in {
                 ".gitignore", ".gitattributes",
                 "Dockerfile", "Dockerfile.agent"

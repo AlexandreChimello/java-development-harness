@@ -28,6 +28,8 @@ com agentes de inteligência artificial.
 - Configuração do .gitignore e .gitattributes.
 - Normalização dos finais de linha entre Windows e Linux.
 - Integração do Git com a sandbox Docker.
+- Configuração automática de integração contínua nos projetos gerados.
+
 
 
 ## Requisitos
@@ -239,9 +241,38 @@ Atualmente, são realizadas as seguintes verificações:
 - Verificação da execução do agente com um utilizador não-root.
 - Validação do repositório Git dentro da sandbox Docker.
 
+
+### Integração contínua dos projetos gerados
+
+Cada projeto gerado inclui um workflow GitHub Actions
+no ficheiro .github/workflows/ci.yml.
+
+O workflow possui dois jobs independentes:
+
+- test-java: compilação, análise estática com Checkstyle
+  e execução dos testes JUnit através do Maven.
+- test-docker: construção da imagem Docker e execução
+  dos testes num ambiente isolado.
+
+Para ativar a integração contínua, o utilizador deve criar
+um repositório vazio no GitHub e, a partir da raiz do
+projeto gerado, executar:
+
+```bash
+git remote add origin URL_DO_REPOSITORIO
+git push -u origin main
+```
+
+As verificações serão executadas automaticamente
+a cada push e pull request, desde que o GitHub Actions
+esteja ativado no repositório.
+
+A configuração do workflow é realizada automaticamente
+pela harness. A criação e associação do repositório
+remoto são realizadas manualmente pelo utilizador.
+
 ## Próximas funcionalidades
 
-- Integração contínua nos projetos gerados.
 - Desenvolvimento de uma aplicação de demonstração.
 - Documentação de arquitetura e decisões técnicas.
 
