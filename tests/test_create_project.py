@@ -179,5 +179,22 @@ class TestCreateProject(unittest.TestCase):
 
         self.assertEqual(content, b"First line\nSecond line\n")
 
+    def test_creates_ci_workflow(self):
+        result = self.run_generator("ci-test")
+
+        self.assertEqual(result.returncode, 0)
+
+        project = self.root / "generated" / "ci-test"
+        workflow = project / ".github" / "workflows" / "ci.yml"
+
+        self.assertTrue(workflow.is_file())
+
+        content = workflow.read_text(encoding="utf-8")
+
+        self.assertIn("test-java:", content)
+        self.assertIn("test-docker:", content)
+        self.assertIn("mvn --batch-mode clean test", content)
+        self.assertIn("docker build", content)
+        self.assertIn("docker run", content)
 if __name__ == "__main__":
     unittest.main()
